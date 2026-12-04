@@ -50,6 +50,7 @@
         order: "Bandingkan nilai tempat dari kiri sebelum menyusun."
       },
       missing: "Isi semua petak dahulu.", chooseAnswer: "Pilih satu jawapan dahulu.", correct: "Betul!",
+      successCheer: "Hebat! Kamu berjaya menyelesaikannya.", successReview: "Lihat jawapan", successNext: "Soalan seterusnya",
       wrongRead: "Belum tepat. Semak nilai tempat dan kedudukan sifar.",
       wrongPlace: "Belum tepat. Semak nilai {place}.",
       wrongExtreme: "Belum tepat. Bandingkan digit dari sebelah kiri.",
@@ -97,6 +98,7 @@
         order: "从最高数位开始比较，再排列数字。"
       },
       missing: "请先填满所有格子。", chooseAnswer: "请先选择一个答案。", correct: "答对了！",
+      successCheer: "太棒了！你找到了正确答案。", successReview: "回看答案", successNext: "下一题",
       wrongRead: "还不正确，请检查数位和零的位置。", wrongPlace: "还不正确，请检查{place}。",
       wrongExtreme: "还不正确，请从左边开始比较数字。", wrongOrder: "还不正确，请先比较{place}。",
       places: {
@@ -143,6 +145,7 @@
         order: "Compare place values from the left before ordering."
       },
       missing: "Fill every box first.", chooseAnswer: "Choose an answer first.", correct: "Correct!",
+      successCheer: "Brilliant! You found the right answer.", successReview: "Review answer", successNext: "Next question",
       wrongRead: "Not yet. Check the place values and the positions of zeroes.",
       wrongPlace: "Not yet. Check the {place} place.", wrongExtreme: "Not yet. Compare the digits from the left.",
       wrongOrder: "Not yet. Compare the {place} place first.",
@@ -200,6 +203,212 @@
   const newQuestionBtn = document.getElementById("newQuestionBtn");
   const celebrationLayer = document.getElementById("celebrationLayer");
   const stepTexts = [document.getElementById("stepLookText"), document.getElementById("stepMoveText"), document.getElementById("stepCheckText")];
+
+  function guideNarration(fileName) {
+    return {
+      bm: new URL("assets/operation-guide/voices/bm/" + fileName, document.baseURI).href,
+      zh: new URL("assets/operation-guide/voices/zh/" + fileName, document.baseURI).href,
+      en: new URL("assets/operation-guide/voices/en/" + fileName, document.baseURI).href
+    };
+  }
+
+  const contextualGuideCopy = {
+    "goal-extreme": {
+      bm: { title: "Terbesar atau terkecil", body: "Susun digit untuk membina nombor terbesar atau terkecil." },
+      zh: { title: "组成最大或最小数", body: "排列数字，组成最大的数或最小的数。" },
+      en: { title: "Largest or smallest", body: "Arrange the digits to build the largest or smallest number." }
+    },
+    "goal-readwrite": {
+      bm: { title: "Belajar membaca nombor", body: "Padankan nombor dengan perkataan sambil memahami nilai setiap digit." },
+      zh: { title: "学习数字读写", body: "把数字和文字配对，同时理解每个数位的值。" },
+      en: { title: "Learn to read numbers", body: "Match numbers with words while understanding each digit's place value." }
+    },
+    "goal-order": {
+      bm: { title: "Belajar menyusun nombor", body: "Bandingkan nilai tempat untuk menyusun nombor mengikut arah yang diberi." },
+      zh: { title: "学习数字排序", body: "比较数位，并按照指定方向排列数字。" },
+      en: { title: "Learn to order numbers", body: "Compare place values to put the numbers in the given order." }
+    },
+    "goal-build": {
+      bm: { title: "Belajar membina nombor", body: "Gabungkan nilai yang diberikan untuk membina nombor." },
+      zh: { title: "学习组成数字", body: "把给出的数值合起来，组成一个数字。" },
+      en: { title: "Learn to build numbers", body: "Combine the given values to build a number." }
+    },
+    "goal-decompose": {
+      bm: { title: "Belajar mencerai nombor", body: "Cerai nombor yang diberikan mengikut nilai tempat." },
+      zh: { title: "学习分解数字", body: "按数位把给出的数拆开。" },
+      en: { title: "Learn to split numbers", body: "Break the given number apart by place value." }
+    },
+    "decompose-look": {
+      bm: { title: "Lihat nombor", body: "Mula-mula, lihat nombor yang diberikan." },
+      zh: { title: "看一看这个数", body: "先看看给出的数。" },
+      en: { title: "Look at the number", body: "First, look at the number given." }
+    },
+    "build-look": {
+      bm: { title: "Lihat nilai", body: "Mula-mula, lihat nilai yang diberikan." },
+      zh: { title: "看看数值", body: "先看看给出的数值。" },
+      en: { title: "Look at the values", body: "First, look at the values given." }
+    },
+    "readwrite-direction": {
+      bm: { title: "Pilih jenis latihan", body: "Pilih nombor kepada perkataan, perkataan kepada nombor, atau latihan rawak." },
+      zh: { title: "选择读写方向", body: "选择 数字转文字、文字转数字、或随机练习。" },
+      en: { title: "Choose reading direction", body: "Choose number to words, words to number, or random practice." }
+    },
+    "readwrite-prompt": {
+      bm: { title: "Baca dengan teliti", body: "Kenal pasti sama ada soalan memberi nombor atau perkataan." },
+      zh: { title: "仔细阅读", body: "先看清题目给出的是数字还是文字。" },
+      en: { title: "Read carefully", body: "First, see whether the question shows a number or words." }
+    },
+    "readwrite-match": {
+      bm: { title: "Cari nilai yang sama", body: "Pilih jawapan yang membawa nilai yang sama dengan soalan." },
+      zh: { title: "找出相同的值", body: "选择和题目数值相同的答案。" },
+      en: { title: "Find the same value", body: "Choose the answer with the same value as the question." }
+    },
+    "readwrite-check": {
+      bm: { title: "Semak pilihan", body: "Selepas memilih satu jawapan, tekan Semak." },
+      zh: { title: "检查选择", body: "选择一个答案后，点击检查。" },
+      en: { title: "Check your choice", body: "After choosing one answer, tap Check." }
+    },
+    "extreme-objective": {
+      bm: { title: "Pilih matlamat", body: "Pilih nombor terbesar, nombor terkecil, atau latihan rawak." },
+      zh: { title: "选择目标", body: "选择最大数、最小数、或随机练习。" },
+      en: { title: "Choose a goal", body: "Choose largest number, smallest number, or random practice." }
+    },
+    "extreme-place": {
+      bm: { title: "Mulakan dari kiri", body: "Untuk nombor terbesar atau terkecil, tentukan digit paling kiri dahulu." },
+      zh: { title: "从左边开始", body: "无论最大或最小，都先决定最左边的数字。" },
+      en: { title: "Start from the left", body: "For the largest or smallest number, decide the leftmost digit first." }
+    },
+    "order-direction": {
+      bm: { title: "Lihat arah susunan", body: "Pastikan nombor perlu disusun dari kecil ke besar atau sebaliknya." },
+      zh: { title: "看清排列方向", body: "确认要从小到大，还是从大到小排列。" },
+      en: { title: "Check the order", body: "See whether the numbers go from smallest to largest or the other way." }
+    },
+    "order-place": {
+      bm: { title: "Susun nombor", body: "Letak kad dalam petak mengikut arah yang ditunjukkan." },
+      zh: { title: "排列数字", body: "按照图中提示的顺序，把数字卡放进格子。" },
+      en: { title: "Put the numbers in order", body: "Place the cards in the boxes in the order shown." }
+    }
+  };
+
+  const commonGuideCopy = {
+    "choose-card": {
+      bm: { title: "Pilih kad", body: "Tekan kad nombor yang mahu kamu gunakan." },
+      zh: { title: "选择数字卡", body: "点击一张你要使用的数字卡。" },
+      en: { title: "Choose a card", body: "Tap the number card you want to use." }
+    },
+    "place-card": {
+      bm: { title: "Letak kad", body: "Selepas itu, tekan petak yang betul untuk meletakkan kad tersebut." },
+      zh: { title: "放入格子", body: "再点击正确的格子，把数字卡放进去。" },
+      en: { title: "Place the card", body: "Then, tap the correct box to place the card." }
+    },
+    "check-answer": {
+      bm: { title: "Semak jawapan", body: "Apabila semua petak sudah diisi, tekan butang Semak." },
+      zh: { title: "检查答案", body: "填好所有格子后，点击检查。" },
+      en: { title: "Check your answer", body: "When every box is filled, tap Check." }
+    }
+  };
+
+  function contextualGuideStep(mode, key, target) {
+    return {
+      id: mode + "-" + key,
+      target,
+      content: contextualGuideCopy[key],
+      narration: guideNarration("contextual/" + key + ".mp3")
+    };
+  }
+
+  function commonGuideStep(mode, key, target, fileName) {
+    return {
+      id: mode + "-" + key,
+      target,
+      content: commonGuideCopy[key],
+      narration: guideNarration(fileName)
+    };
+  }
+
+  function getModeGuideSteps(mode) {
+    const choose = () => commonGuideStep(mode, "choose-card", "#cardBank", "03-choose-card.mp3");
+    const place = () => commonGuideStep(mode, "place-card", "#conceptStage", "04-place-card.mp3");
+    const check = () => commonGuideStep(mode, "check-answer", "#checkBtn", "05-check.mp3");
+    const step = contextualGuideStep.bind(null, mode);
+    switch (mode) {
+      case "readwrite":
+        return [
+          step("goal-readwrite", '.mode-tab[data-mode="readwrite"]'),
+          step("readwrite-direction", "#readDirectionSelect"),
+          step("readwrite-prompt", "#challengeDisplay"),
+          step("readwrite-match", "#conceptStage"),
+          step("readwrite-check", "#checkBtn")
+        ];
+      case "build":
+        return [
+          step("goal-build", '.mode-tab[data-mode="build"]'),
+          { ...step("build-look", "#challengeDisplay"), id: "build-read-task" },
+          choose(),
+          { ...place(), id: "build-build-place" },
+          check()
+        ];
+      case "decompose":
+        return [
+          step("goal-decompose", '.mode-tab[data-mode="decompose"]'),
+          { ...step("decompose-look", "#challengeDisplay"), id: "decompose-read-task" },
+          choose(),
+          { ...place(), id: "decompose-decompose-place" },
+          check()
+        ];
+      case "extreme":
+        return [
+          step("goal-extreme", '.mode-tab[data-mode="extreme"]'),
+          step("extreme-objective", "#extremeObjectiveSelect"),
+          choose(),
+          step("extreme-place", "#conceptStage"),
+          place(),
+          check()
+        ];
+      case "order":
+        return [
+          step("goal-order", '.mode-tab[data-mode="order"]'),
+          step("order-direction", "#challengeDisplay"),
+          choose(),
+          step("order-place", "#conceptStage"),
+          check()
+        ];
+    }
+  }
+
+  let operationGuide;
+  let configuredGuideMode;
+
+  function refreshOperationGuideSteps() {
+    if (!operationGuide || configuredGuideMode === state.mode) return;
+    operationGuide.close("activity-changed");
+    operationGuide.configure({ steps: getModeGuideSteps(state.mode) });
+    configuredGuideMode = state.mode;
+  }
+
+  async function initOperationGuide() {
+    try {
+      await import("./shared-components-loader.js");
+      const sharedGuide = await window.EdCloudOperationGuideReady;
+      if (!sharedGuide?.mount) return;
+      operationGuide = sharedGuide.mount({
+        guideId: "math-y6-smart-number-builder",
+        language: state.lang,
+        soundEnabled: state.sound,
+        dockOffset: { right: 16, bottom: 104, mobileRight: 10, mobileBottom: 104 },
+        steps: getModeGuideSteps(state.mode)
+      });
+      configuredGuideMode = state.mode;
+      operationGuide.addEventListener("guide-closed", event => {
+        if (event.detail.reason === "escape" &&
+            (document.activeElement === document.body || document.activeElement === operationGuide)) {
+          operationGuide.shadowRoot?.querySelector(".actor-button")?.focus({ preventScroll: true });
+        }
+      });
+    } catch (error) {
+      console.warn("Shared operation guide failed to initialize.", error);
+    }
+  }
 
   function t() { return translations[state.lang]; }
   function levelName() {
@@ -434,6 +643,7 @@
     renderCardBank();
     setFeedback(t().ready[state.mode]);
     updateCheckButton();
+    refreshOperationGuideSteps();
   }
 
   function renderChallenge() {
@@ -646,8 +856,9 @@
     const correct = actual.every((value, index) => value === state.question.expected[index]);
     if (correct) {
       state.solved = true; state.selectedCardId = null;
-      setFeedback(makeSuccessMessage(actual), "success", true); playSuccess(); celebrate();
-      renderConceptStage(); renderCardBank(); updateCheckButton(); return;
+      setFeedback(makeSuccessMessage(actual), "success", true);
+      renderConceptStage(); renderCardBank(); updateCheckButton();
+      showCorrectCelebration(actual); return;
     }
     markWrongSlots(actual); setFeedback(makeHint(actual), "error"); playError();
   }
@@ -656,7 +867,9 @@
     if (state.selectedReadAnswer === null) { setFeedback(t().chooseAnswer, "error"); playError(); return; }
     if (state.selectedReadAnswer === state.question.target) {
       state.solved = true; state.wrongReadAnswer = null;
-      setFeedback(makeSuccessMessage([]), "success", true); playSuccess(); celebrate(); renderConceptStage(); updateCheckButton();
+      setFeedback(makeSuccessMessage([]), "success", true);
+      renderConceptStage(); updateCheckButton();
+      showCorrectCelebration([]);
     } else {
       state.wrongReadAnswer = state.selectedReadAnswer;
       setFeedback(t().wrongRead, "error"); playError(); renderConceptStage();
@@ -674,6 +887,48 @@
     }
     if (state.mode === "extreme") return `${prefix}<span class="explain-part">${actual.join("")}</span>`;
     return `${prefix}<span class="place-explanation">${actual.map(value => `<span class="explain-part">${formatNumber(value)}</span>`).join(" → ")}</span>`;
+  }
+
+  function makeSuccessAnswerText(actual) {
+    if (state.mode === "readwrite") {
+      return `${formatNumber(state.question.target)} = ${numberToWords(state.question.target)}`;
+    }
+    if (state.mode === "build" || state.mode === "decompose") {
+      return `${formatNumber(state.question.target)} = ${state.question.expandedValues.map(formatNumber).join(" + ")}`;
+    }
+    if (state.mode === "extreme") return actual.join("");
+    return actual.map(formatNumber).join(" → ");
+  }
+
+  function showCorrectCelebration(actual) {
+    const celebration = window.EdCloudCorrectCelebration;
+    if (typeof celebration?.show === "function") {
+      try {
+        celebration.show({
+          animation: "random",
+          language: state.lang,
+          title: t().correct,
+          message: t().successCheer,
+          answerText: makeSuccessAnswerText(actual),
+          soundEnabled: state.sound,
+          reviewText: t().successReview,
+          nextText: t().successNext,
+          onReview: () => {
+            playClick();
+            checkBtn.focus();
+          },
+          onNext: () => {
+            playClick();
+            generateQuestion();
+          }
+        });
+        return;
+      } catch (error) {
+        console.warn("Shared correct celebration failed; using the existing answer feedback.", error);
+      }
+    }
+    playSuccess();
+    celebrate();
   }
 
   function makeHint(actual) {
@@ -770,6 +1025,7 @@
   document.querySelectorAll(".language-btn").forEach(button => {
     button.addEventListener("click", () => {
       state.lang = button.dataset.lang;
+      operationGuide?.setLanguage(state.lang);
       document.querySelectorAll(".language-btn").forEach(languageButton => {
         const active = languageButton === button;
         languageButton.classList.toggle("active", active); languageButton.setAttribute("aria-pressed", String(active));
@@ -779,6 +1035,7 @@
   });
   soundToggle.addEventListener("click", () => {
     state.sound = !state.sound;
+    operationGuide?.setSoundEnabled(state.sound);
     soundToggle.setAttribute("aria-pressed", String(state.sound));
     soundToggle.querySelector("span:first-child").textContent = state.sound ? "🔊" : "🔇";
     soundToggle.querySelector("span:last-child").textContent = state.sound ? t().soundOn : t().soundOff;
@@ -793,4 +1050,5 @@
 
   if (configuredLevel) document.body.classList.add("fixed-grade");
   generateQuestion();
+  initOperationGuide();
 })();
